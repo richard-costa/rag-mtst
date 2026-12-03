@@ -1,0 +1,2221 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "rag-mtst",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/collections": {
+      "post": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Create a collection",
+        "description": "Create a named collection in the server's current embedding space.\n\n### Request body\n- `name`: Display name without control characters or surrounding\n  whitespace. Names need not be unique; the returned UUID identifies the\n  collection.\n\n### Responses\n- **201**: Collection UUID, name, and embedding provider/model.\n- **401**: Missing or invalid bearer token.\n- **422**: Invalid name.\n\nThe embedding provider and model are fixed at creation, so vectors from\ndifferent models are never mixed in one collection.",
+        "operationId": "create_collection_collections_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "List collections",
+        "description": "List a page of collections in name order.\n\n### Parameters\n- `name`: Optional exact name; may match several collections.\n- `limit`: Maximum collections, from 1 to 100; defaults to 50.\n- `offset`: Number of collections to skip; defaults to 0.\n\n### Responses\n- **200**: Collection metadata; an empty list when nothing matches.\n- **401**: Missing or invalid bearer token.\n- **422**: Invalid parameters.",
+        "operationId": "list_collections_collections_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Name"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CollectionResponse"
+                  },
+                  "title": "Response List Collections Collections Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}": {
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Read a collection",
+        "description": "Read a collection's name and embedding space.\n\n### Responses\n- **200**: Collection metadata.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **422**: Invalid collection UUID.",
+        "operationId": "get_collection_collections__collection_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Rename a collection",
+        "description": "Rename a collection; its UUID, sources, and conversations are unchanged.\n\n### Request body\n- `name`: New display name.\n\n### Responses\n- **200**: Renamed collection.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **422**: Invalid UUID or name.",
+        "operationId": "rename_collection_collections__collection_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Delete a collection",
+        "description": "Delete a collection with its conversations and source links.\n\nSources are shared and are not deleted here. A source that no other\ncollection contains becomes pending deletion; adding it to a collection\nwithin 30 days restores it.\n\n### Responses\n- **204**: Collection deleted.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **409**: A conversation turn in the collection is in progress.\n- **422**: Invalid collection UUID.",
+        "operationId": "delete_collection_collections__collection_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "List sources",
+        "description": "List a page of all sources, in any collection or none, newest first.\n\n### Parameters\n- `pending_deletion`: Only list sources that no collection contains; each\n  is deleted at its `delete_after` time unless added to a collection again.\n- `limit`: Maximum sources, from 1 to 100; defaults to 50.\n- `offset`: Number of sources to skip; defaults to 0.\n\n### Responses\n- **200**: Source metadata with current indexed chunk counts.\n- **401**: Missing or invalid bearer token.\n- **422**: Invalid parameters.",
+        "operationId": "list_sources_sources_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pending_deletion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Pending Deletion"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceDetailsResponse"
+                  },
+                  "title": "Response List Sources Sources Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources/{source_id}": {
+      "get": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Read a source",
+        "description": "Read the metadata of a source.\n\n### Parameter\n- `source_id`: Source UUID returned by source submission.\n\n### Responses\n- **200**: Source metadata with its current indexed chunk count.\n- **401**: Missing or invalid bearer token.\n- **404**: Source not found.\n- **422**: Invalid source UUID.",
+        "operationId": "get_source_sources__source_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceDetailsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Delete a source",
+        "description": "Delete a source immediately from every collection, with its chunks and jobs.\n\nTo remove a source from only one collection, use the collection's source\nendpoint instead.\n\n### Parameter\n- `source_id`: Source UUID returned by source submission.\n\n### Responses\n- **204**: Source deleted; it no longer appears in search or answers.\n- **401**: Missing or invalid bearer token.\n- **404**: Source not found.\n- **409**: An ingestion job for the source is pending or running.\n- **422**: Invalid source UUID.\n\nSaved conversation citations are snapshots and remain unchanged.",
+        "operationId": "delete_source_sources__source_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Read ingestion job status",
+        "description": "Read the status and progress of an ingestion job.\n\n### Parameter\n- `job_id`: Job UUID returned by source submission.\n\n### Responses\n- **200**: Status, stage, counters, attempts, timestamps, and safe error text.\n- **401**: Missing or invalid bearer token.\n- **404**: Job not found.\n- **422**: Invalid job UUID.\n\nWorker claim tokens, staged paths, and credentials are not exposed.",
+        "operationId": "get_job_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/sources": {
+      "get": {
+        "tags": [
+          "collection sources"
+        ],
+        "summary": "List collection sources",
+        "description": "List a page of the collection's sources, most recently added first.\n\n### Parameters\n- `limit`: Maximum sources, from 1 to 100; defaults to 50.\n- `offset`: Number of sources to skip; defaults to 0.\n\n### Responses\n- **200**: Source metadata with current indexed chunk counts.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **422**: Invalid parameters.\n\nA source with pending first-time indexing reports zero chunks.",
+        "operationId": "list_collection_sources_collections__collection_id__sources_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceDetailsResponse"
+                  },
+                  "title": "Response List Collection Sources Collections  Collection Id  Sources Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/sources/{source_id}": {
+      "put": {
+        "tags": [
+          "collection sources"
+        ],
+        "summary": "Add an existing source to the collection",
+        "description": "Add an already indexed source without uploading or processing it again.\n\nAdding a source that is pending deletion restores it. Adding a source the\ncollection already contains changes nothing.\n\n### Parameter\n- `source_id`: Source UUID.\n\n### Responses\n- **200**: Source metadata.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection or source not found.\n- **409**: The source was embedded with a different model than the collection.\n- **422**: Invalid UUID.",
+        "operationId": "add_collection_source_collections__collection_id__sources__source_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceDetailsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "collection sources"
+        ],
+        "summary": "Remove a source from the collection",
+        "description": "Remove a source from this collection only; other collections keep it.\n\nA source left in no collection becomes pending deletion: its `delete_after`\ntime is set 30 days ahead, and adding it to any collection before then\nrestores it.\n\n### Parameter\n- `source_id`: Source UUID.\n\n### Responses\n- **200**: Source metadata, including `delete_after` when pending deletion.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found, or the source is not in it.\n- **422**: Invalid UUID.",
+        "operationId": "remove_collection_source_collections__collection_id__sources__source_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceDetailsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/sources/file": {
+      "post": {
+        "tags": [
+          "collection sources"
+        ],
+        "summary": "Submit a document for indexing",
+        "description": "Upload a document into the collection and submit durable indexing work.\n\nIdentical content already indexed with the collection's embedding model is\none shared source: it is added to the collection without processing again.\n\n### Inputs\n- `file`: Multipart TXT, Markdown, PDF, DOCX, or PPTX upload with a filename.\n- `reindex`: Query flag allowing replacement of an existing index; the new\n  index is used by every collection containing the source.\n- `extraction_method`: Query selection, `parser` (default) or `visual`.\n  Unsupported input never silently falls back to another extraction method.\n\n### Responses\n- **202**: A new or matching active job; poll the returned `status_url`.\n- **200**: Source already indexed with the same extraction profile; no job.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **409**: The server's embedding model differs from the collection's.\n- **422**: Invalid filename, unsupported input, or conflicting submission.\n\nA separate worker processes queued jobs. File bytes are staged temporarily,\nnot permanently archived; unsuccessful reindexing preserves the prior index.",
+        "operationId": "add_source_file_collections__collection_id__sources_file_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          },
+          {
+            "name": "reindex",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Reindex"
+            }
+          },
+          {
+            "name": "extraction_method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "parser",
+                "visual"
+              ],
+              "type": "string",
+              "default": "parser",
+              "title": "Extraction Method"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_source_file_collections__collection_id__sources_file_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/search": {
+      "post": {
+        "tags": [
+          "search"
+        ],
+        "summary": "Search source passages",
+        "description": "Retrieve the collection's source passages without generating an answer.\n\n### Request body\n- `query`: Search text.\n- `method`, `limit`, `window`: Optional retrieval settings; omitted values use\n  server defaults. In window mode, `limit` counts seeds before expansion.\n- `assembly`: `document` (default) or `score` for window mode.\n\n### Ordering and scores\nOverlapping same-source windows are merged and deduplicated.\nDefault windows merge and follow document order, ranked by best seed.\nScore assembly visits ranked seeds first with deduplicated adjacent context.\nScores are method-specific diagnostics, not probabilities or comparable\nacross methods. A null score identifies a neighbor added as context.\n\n### Responses\n- **200**: Matching passages; an empty list means no matches.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **409**: Vector search with a server embedding model that differs from the\n  collection's.\n- **422**: Invalid request or retrieval settings.\n- **502**: Embedding provider failure.",
+        "operationId": "search_sources_collections__collection_id__search_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchMatchResponse"
+                  },
+                  "title": "Response Search Sources Collections  Collection Id  Search Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/ask": {
+      "post": {
+        "tags": [
+          "answers"
+        ],
+        "summary": "Generate a cited answer",
+        "description": "Generate a stateless answer grounded in the collection's source passages.\n\n### Request body\n- `query`: Question to answer.\n- `method`, `limit`, `window`: Optional retrieval settings; omitted values use\n    server defaults.\n- `assembly`: `document` (default) or score-first window context order.\n- `generation_provider`, `generation_model`: Request-only model overrides.\n    Selecting a provider requires a model.\n- `history`: Optional prior user/assistant pairs, oldest first, at most 20\n    messages. Informs generation only; retrieval searches only `query`.\n\n### Responses\n- **200**: Answer text, retrieved matches, and current-source citations.\n    Insufficient evidence may produce an answer without citations.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **409**: Vector retrieval with a server embedding model that differs from\n  the collection's.\n- **422**: Invalid request, history, generation settings, or input budget.\n- **502**: Embedding or generation provider failure.\n\nThis endpoint never reads or persists stored conversations; callers that keep\ntheir own history pass it in `history`.",
+        "operationId": "ask_source_collections__collection_id__ask_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/conversations": {
+      "get": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "List conversations",
+        "description": "List a page of the collection's conversations, most recently updated first.\n\n### Parameters\n- `limit`: Maximum conversations, from 1 to 100; defaults to 50.\n- `offset`: Number of conversations to skip; defaults to 0.\n\n### Responses\n- **200**: Conversation IDs and creation/update timestamps.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.\n- **422**: Invalid pagination parameters.",
+        "operationId": "list_conversations_collections__collection_id__conversations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationResponse"
+                  },
+                  "title": "Response List Conversations Collections  Collection Id  Conversations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Create a conversation",
+        "description": "Create an empty conversation bound to the collection.\n\nNo request body is required. Every turn retrieves only from this collection.\n\n### Responses\n- **201**: Conversation ID and creation/update timestamps.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found.",
+        "operationId": "create_conversation_collections__collection_id__conversations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/conversations/{conversation_id}": {
+      "get": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Read a conversation",
+        "description": "Read the identifiers and timestamps of a conversation in the collection.\n\n### Parameter\n- `conversation_id`: Conversation UUID.\n\n### Responses\n- **200**: Conversation ID and creation/update timestamps.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found, or the conversation is missing or belongs\n  to another collection.\n- **422**: Invalid conversation UUID.",
+        "operationId": "get_conversation_collections__collection_id__conversations__conversation_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Delete a conversation",
+        "description": "Delete a conversation and all of its messages.\n\n### Parameter\n- `conversation_id`: Conversation UUID.\n\n### Responses\n- **204**: Conversation and messages deleted.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found, or the conversation is missing or belongs\n  to another collection.\n- **409**: A turn currently holds the conversation lock.\n- **422**: Invalid conversation UUID.",
+        "operationId": "delete_conversation_collections__collection_id__conversations__conversation_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collections/{collection_id}/conversations/{conversation_id}/messages": {
+      "get": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "List conversation messages",
+        "description": "Read a page of persisted messages in ascending sequence order.\n\n### Parameters\n- `conversation_id`: Conversation UUID.\n- `limit`: Maximum messages, from 1 to 100; defaults to 50. The newest page\n  is selected unless `before` is supplied.\n- `before`: Exclusive sequence cursor for reading older messages.\n\n### Responses\n- **200**: Stored user/assistant messages with saved citation snapshots.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found, or the conversation is missing or belongs\n  to another collection.\n- **422**: Invalid UUID or pagination parameters.",
+        "operationId": "conversation_messages_collections__collection_id__conversations__conversation_id__messages_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MessageResponse"
+                  },
+                  "title": "Response Conversation Messages Collections  Collection Id  Conversations  Conversation Id  Messages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "conversations"
+        ],
+        "summary": "Generate a conversation turn",
+        "description": "Generate an answer and atomically persist the user/assistant turn.\n\n### Request\n- `conversation_id`: Conversation UUID in the path.\n- `query`: Nonblank question. Prior messages inform generation, but retrieval\n    searches only this question.\n- `method`, `limit`, `window`: Optional retrieval settings.\n- `assembly`: `document` (default) or score-first window context order.\n- `generation_provider`, `generation_model`: Request-only model overrides;\n    selecting a provider requires a model. Unknown body fields are rejected.\n\n### Responses\n- **200**: Answer, retrieved matches, and current-source citations.\n- **401**: Missing or invalid bearer token.\n- **404**: Collection not found, or the conversation is missing or belongs\n  to another collection.\n- **409**: Another turn already holds the conversation lock, or vector\n  retrieval would use a server embedding model that differs from the\n  collection's.\n- **422**: Invalid request, generation settings, or input budget.\n- **502**: Embedding or generation provider failure.\n\nFailed or cancelled turns leave no partial messages in history.",
+        "operationId": "conversation_answer_collections__collection_id__conversations__conversation_id__messages_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conversation Id"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests.",
+              "title": "Collection Id"
+            },
+            "description": "Collection UUID returned at creation. Selects data only; callers must authorize collection access before forwarding requests."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationTurnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AskRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Query"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "Maximum matches for cosine, lexical, and hybrid methods. In window mode, counts seed matches before context expansion; the returned chunk count may exceed this limit. Null or omitted uses the server-configured limit."
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cosine",
+                  "window",
+                  "lexical",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method",
+            "description": "Retrieval strategy. Null or omitted uses the server-configured method."
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window",
+            "description": "Number of neighboring chunks on each side of a seed; used only by the window method. Null or omitted uses the server-configured window."
+          },
+          "assembly": {
+            "type": "string",
+            "enum": [
+              "document",
+              "score"
+            ],
+            "title": "Assembly",
+            "description": "Window assembly: merged document order (default) or ranked seeds with context.",
+            "default": "document"
+          },
+          "generation_provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "openai",
+                  "deepseek",
+                  "ollama",
+                  "anthropic"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Provider"
+          },
+          "generation_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Model"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryMessage"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "History",
+            "description": "Prior turns, oldest first, as complete user/assistant pairs. Used only as untrusted generation context: retrieval searches only the query, and history is never cited or stored. Older turns are dropped when they exceed the history share of the prompt budget."
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "AskRequest",
+        "description": "Stateless answer request with optional caller-supplied history."
+      },
+      "AskResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/SearchMatchResponse"
+            },
+            "type": "array",
+            "title": "Matches"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationResponse"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "matches",
+          "citations"
+        ],
+        "title": "AskResponse",
+        "description": "Generated answer with supporting matches and citations."
+      },
+      "Body_add_source_file_collections__collection_id__sources_file_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "A supported document file"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_source_file_collections__collection_id__sources_file_post"
+      },
+      "CitationResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_title": {
+            "type": "string",
+            "title": "Source Title"
+          },
+          "source_reference": {
+            "type": "string",
+            "title": "Source Reference",
+            "description": "Descriptive reference to the source's origin, such as a filename, URL, or external record identifier. Not necessarily unique or accessible; not used to fetch the source. File ingestion currently stores the filename."
+          },
+          "chunk_index": {
+            "type": "integer",
+            "title": "Chunk Index"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_id",
+          "source_title",
+          "source_reference",
+          "chunk_index",
+          "content",
+          "truncated"
+        ],
+        "title": "CitationResponse",
+        "description": "A numbered citation to a retrieved source passage."
+      },
+      "CollectionRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CollectionRequest",
+        "description": "Name for a new or renamed collection."
+      },
+      "CollectionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "embedding_provider": {
+            "type": "string",
+            "title": "Embedding Provider"
+          },
+          "embedding_model": {
+            "type": "string",
+            "title": "Embedding Model"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "embedding_provider",
+          "embedding_model",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CollectionResponse",
+        "description": "Collection identity, name, and fixed embedding space."
+      },
+      "ConversationResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ConversationResponse",
+        "description": "Identifiers and timestamps for a conversation."
+      },
+      "ConversationTurnRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Query"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "Maximum matches for cosine, lexical, and hybrid methods. In window mode, counts seed matches before context expansion; the returned chunk count may exceed this limit. Null or omitted uses the server-configured limit."
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cosine",
+                  "window",
+                  "lexical",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method",
+            "description": "Retrieval strategy. Null or omitted uses the server-configured method."
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window",
+            "description": "Number of neighboring chunks on each side of a seed; used only by the window method. Null or omitted uses the server-configured window."
+          },
+          "assembly": {
+            "type": "string",
+            "enum": [
+              "document",
+              "score"
+            ],
+            "title": "Assembly",
+            "description": "Window assembly: merged document order (default) or ranked seeds with context.",
+            "default": "document"
+          },
+          "generation_provider": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "openai",
+                  "deepseek",
+                  "ollama",
+                  "anthropic"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Provider"
+          },
+          "generation_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "ConversationTurnRequest",
+        "description": "Strict request payload for a conversation turn."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "HistoryMessage",
+        "description": "A prior question or answer supplied by the caller."
+      },
+      "JobResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "heartbeat_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_id",
+          "status",
+          "stage",
+          "progress",
+          "processed",
+          "total",
+          "attempts",
+          "error",
+          "created_at",
+          "started_at",
+          "heartbeat_at",
+          "finished_at"
+        ],
+        "title": "JobResponse",
+        "description": "Progress, timing, and status details of an ingestion job."
+      },
+      "MessageResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationResponse"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sequence",
+          "role",
+          "content",
+          "citations",
+          "created_at"
+        ],
+        "title": "MessageResponse",
+        "description": "A stored question or answer within a conversation."
+      },
+      "SearchMatchResponse": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_title": {
+            "type": "string",
+            "title": "Source Title"
+          },
+          "chunk_index": {
+            "type": "integer",
+            "title": "Chunk Index"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score",
+            "description": "Method-specific ranking score for diagnostics, not a probability; scores are not comparable across methods. Null means the chunk was added as window context, not independently scored; it does not mean zero relevance."
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_title",
+          "chunk_index",
+          "content",
+          "score"
+        ],
+        "title": "SearchMatchResponse",
+        "description": "A retrieved passage and its similarity score."
+      },
+      "SearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Query"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "Maximum matches for cosine, lexical, and hybrid methods. In window mode, counts seed matches before context expansion; the returned chunk count may exceed this limit. Null or omitted uses the server-configured limit."
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cosine",
+                  "window",
+                  "lexical",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method",
+            "description": "Retrieval strategy. Null or omitted uses the server-configured method."
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window",
+            "description": "Number of neighboring chunks on each side of a seed; used only by the window method. Null or omitted uses the server-configured window."
+          },
+          "assembly": {
+            "type": "string",
+            "enum": [
+              "document",
+              "score"
+            ],
+            "title": "Assembly",
+            "description": "Window assembly: merged document order (default) or ranked seeds with context.",
+            "default": "document"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "SearchRequest",
+        "description": "Search parameters accepted by the HTTP API."
+      },
+      "SourceDetailsResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "file",
+              "url"
+            ],
+            "title": "Source Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type"
+          },
+          "embedding_provider": {
+            "type": "string",
+            "title": "Embedding Provider"
+          },
+          "embedding_model": {
+            "type": "string",
+            "title": "Embedding Model"
+          },
+          "chunk_count": {
+            "type": "integer",
+            "title": "Chunk Count"
+          },
+          "delete_after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delete After"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_type",
+          "title",
+          "reference",
+          "mime_type",
+          "embedding_provider",
+          "embedding_model",
+          "chunk_count",
+          "delete_after",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SourceDetailsResponse",
+        "description": "Stored source metadata, indexed chunk count, and deletion schedule."
+      },
+      "SourceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "unchanged"
+            ],
+            "title": "Status"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "status_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "job_id",
+          "status_url"
+        ],
+        "title": "SourceResponse",
+        "description": "Source identifier and the associated ingestion status."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

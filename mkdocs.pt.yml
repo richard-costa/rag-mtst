@@ -1,0 +1,84 @@
+site_name: RAG-MTST
+site_description: Documentação para desenvolvedores sobre indexação de documentos, busca e respostas fundamentadas
+docs_dir: docs/pt
+site_dir: site/pt
+not_in_nav: |
+  /assets/sample.md
+  /assets/experiments/*.md
+use_directory_urls: true
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    unrecognized_links: warn
+    anchors: warn
+markdown_extensions:
+  - attr_list
+  - footnotes
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    primary: teal
+    accent: deep orange
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+plugins:
+  - search:
+      lang: pt-BR
+extra:
+  alternate:
+    - name: English
+      link: /
+      lang: en
+    - name: Português (Brasil)
+      link: /pt/
+      lang: pt-BR
+extra_css:
+  - assets/stylesheets/diagrams.css
+nav:
+  - Início: index.md
+  - Primeiros passos:
+      - Início rápido: get-started/quickstart.md
+      - Experimentos: get-started/experiments.md
+  - Conceitos:
+      - Como funciona: concepts/overview.md
+      - Modelo de dados e ciclo de vida: concepts/data-model.md
+      - Extração e indexação: concepts/indexing.md
+      - Recuperação e respostas: concepts/retrieval.md
+      - Segurança e privacidade: concepts/security.md
+  - Guias:
+      - Ingerir e gerenciar fontes: guides/ingest.md
+      - Buscar e perguntar: guides/search.md
+      - Usar conversas: guides/conversations.md
+      - Escolher provedores de modelos: guides/providers.md
+      - Implantar: guides/deploy.md
+      - Solução de problemas: guides/troubleshoot.md
+  - Referência:
+      - Convenções HTTP: reference/http.md
+      - Endpoints HTTP: reference/endpoints.md
+      - CLI: reference/cli.md
+      - API Python: reference/python.md
+      - Configuração: reference/configuration.md
+      - Glossário: reference/glossary.md
+      - Formatos, limites e escopo: reference/limits.md
+  - Contribuição:
+      - Desenvolver e testar: contributing/develop.md
+      - Arquitetura interna: contributing/internals.md
