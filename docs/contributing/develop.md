@@ -122,30 +122,35 @@ conversation transaction boundaries. See the
 [indexing](../concepts/indexing.md), and
 [retrieval](../concepts/retrieval.md) before changing those workflows.
 
-## Optional push checks
+## Continuous integration and commit checks
 
-Local Ruff automation is opt-in and works with any Git host. Cloning the
-repository or installing dependencies does not activate hooks. To enable it
-in your checkout:
+Ruff rules live in `pyproject.toml`, including import ordering. On every push to
+`main` and every pull request, CI on both GitHub and Gitea runs
+`.github/workflows/tests.yml`: a locked install, `ruff check`,
+`ruff format --check`, and the unit and integration tests. CI uses the Python
+version in `.python-version` and never changes files.
+
+A local commit hook is opt-in. Cloning the repository or running `uv sync` does
+not activate it. To enable it in your checkout:
 
 ```bash
-uv run pre-commit install --hook-type pre-push
+uv run pre-commit install
 ```
 
-Before each push, the hook fixes import ordering, formats changed Python files,
-and checks lint across the repository. It does not run on commits. Other lint
-rules report findings without automatically changing code; unsafe fixes are
-disabled. Markdown files are excluded from Ruff checks and formatting.
+Before each commit, the hook applies Ruff's safe lint fixes, including import
+ordering, and formats the staged Python files with the Ruff version locked in
+`uv.lock`. Unsafe fixes are disabled, and Markdown files are excluded from Ruff
+checks and formatting.
 
-If files change, the push stops: review and commit those changes, then push again.
-Unresolved lint findings also stop the push and require review. The hook never
-creates or amends commits. Its isolated Ruff environment is downloaded on first
-use and reused afterward; no GitHub service is required.
+If the hook changes files, the commit stops: review and stage the changes, then
+commit again. Lint findings that Ruff cannot fix also stop the commit. The hook
+never creates or amends commits. Skipping it with `git commit --no-verify` does
+not skip CI.
 
 To disable the hook in your checkout:
 
 ```bash
-uv run pre-commit uninstall --hook-type pre-push
+uv run pre-commit uninstall
 ```
 
 ## Documentation

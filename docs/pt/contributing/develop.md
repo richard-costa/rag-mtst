@@ -134,31 +134,36 @@ transacionais das conversas. Antes de alterar esses fluxos, consulte o
 [modelo de dados](../concepts/data-model.md), [extração e indexação](../concepts/indexing.md)
 e [recuperação](../concepts/retrieval.md).
 
-## Verificações opcionais antes do push {#optional-push-checks}
+## Integração contínua e verificações de commit {#continuous-integration-and-commit-checks}
 
-A automação local do Ruff é opcional e funciona com qualquer host Git. Clonar o
-repositório ou instalar dependências não ativa hooks. Para ativá-la no checkout:
+As regras do Ruff ficam em `pyproject.toml`, incluindo a ordem dos imports. A
+cada push para `main` e a cada pull request, a CI no GitHub e no Gitea executa
+`.github/workflows/tests.yml`: instalação travada pelo lockfile, `ruff check`,
+`ruff format --check` e os testes unitários e de integração. A CI usa a versão
+do Python definida em `.python-version` e nunca altera arquivos.
+
+O hook local de commit é opcional. Clonar o repositório ou executar `uv sync`
+não o ativa. Para ativá-lo no checkout:
 
 ```bash
-uv run pre-commit install --hook-type pre-push
+uv run pre-commit install
 ```
 
-Antes de cada push, o hook corrige a ordem dos imports, formata os arquivos
-Python alterados e executa lint no repositório. Ele não roda durante commits.
-Outras regras de lint informam problemas sem alterar o código automaticamente;
-correções inseguras ficam desativadas. Arquivos Markdown não passam pelas
-verificações ou formatação do Ruff.
+Antes de cada commit, o hook aplica as correções seguras de lint do Ruff,
+incluindo a ordem dos imports, e formata os arquivos Python preparados para o
+commit com a versão do Ruff travada em `uv.lock`. Correções inseguras ficam
+desativadas, e arquivos Markdown não passam pelas verificações ou formatação do
+Ruff.
 
-Se algum arquivo for alterado, o push é interrompido: revise e faça commit das
-alterações, depois tente novamente. Problemas de lint não resolvidos também
-interrompem o push e precisam ser revisados. O hook nunca cria nem altera
-commits. O ambiente isolado do Ruff é baixado no primeiro uso e reutilizado nas
-execuções seguintes; nenhum serviço do GitHub é necessário.
+Se o hook alterar arquivos, o commit é interrompido: revise e adicione as
+alterações ao stage, depois faça o commit novamente. Problemas de lint que o Ruff
+não consegue corrigir também interrompem o commit. O hook nunca cria nem altera
+commits. Pular o hook com `git commit --no-verify` não pula a CI.
 
 Para desativar o hook no checkout:
 
 ```bash
-uv run pre-commit uninstall --hook-type pre-push
+uv run pre-commit uninstall
 ```
 
 ## Documentação {#documentation}

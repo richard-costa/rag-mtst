@@ -1,28 +1,19 @@
-minimum_pre_commit_version: "4.0.0"
+minimum_pre_commit_version: "4.4.0"
 default_install_hook_types: [pre-commit]
 default_stages: [pre-commit]
 
 repos:
   - repo: local
     hooks:
-      - id: ruff-imports
-        name: Ruff import fixes
-        entry: ruff check --select I001 --fix --force-exclude
-        language: python
-        additional_dependencies: [ruff==0.17.1]
+      - id: ruff-check
+        name: Ruff lint fixes
+        entry: uv run --locked ruff check --fix --force-exclude
+        language: unsupported
         types_or: [python, pyi]
         require_serial: true
       - id: ruff-format
         name: Ruff formatting
-        entry: ruff format --force-exclude
-        language: python
-        additional_dependencies: [ruff==0.17.1]
+        entry: uv run --locked ruff format --force-exclude
+        language: unsupported
         types_or: [python, pyi]
         require_serial: true
-      - id: ruff-check
-        name: Ruff lint check
-        entry: ruff check .
-        language: python
-        additional_dependencies: [ruff==0.17.1]
-        pass_filenames: false
-        always_run: true
