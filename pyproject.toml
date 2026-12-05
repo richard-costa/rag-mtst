@@ -57,9 +57,6 @@ target-version = "py314"
 extend-exclude = ["*.md"]
 unsafe-fixes = false
 
-[tool.ruff.lint]
-fixable = ["I001"]
-
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 asyncio_mode = "auto"

@@ -18,7 +18,8 @@ site/
 
 # Editor and GitHub configuration
 .vscode
-.github/
+.github/*
+!.github/workflows/
 
 # Tauri build artifacts and generated files
 /desktop/src-tauri/target/
